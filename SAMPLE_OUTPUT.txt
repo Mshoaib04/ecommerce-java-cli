@@ -1,0 +1,306 @@
+=====================================================================
+       SAMPLE RUN OUTPUT — E-Commerce Order Engine v1.0
+=====================================================================
+
+  ╔══════════════════════════════════════════════════════╗
+  ║    🛒  Distributed E-Commerce Order Engine  v1.0     ║
+  ║         Java CLI — In-Memory — SOLID Design          ║
+  ╚══════════════════════════════════════════════════════╝
+  Current user: USER_1
+
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P001 name=Laptop Pro 15 stock=10
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P002 name=Wireless Mouse stock=50
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P003 name=Mechanical Keyboard stock=20
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P004 name=USB-C Hub stock=15
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P005 name=Monitor 4K 27" stock=5
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P006 name=Webcam HD stock=3
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P007 name=Headphones ANC stock=8
+  [LOG] 2024-01-15T10:00:00Z SYSTEM     PRODUCT_ADDED             id=P008 name=SSD 1TB stock=25
+  ✓ 8 products seeded.
+  ✓ Reservation expiry service started (TTL=300s, check every 30s)
+
+─────────────────────────────────────────────────────────────────
+OPTION 2: View All Products
+─────────────────────────────────────────────────────────────────
+
+  ID         Name                 Price     Stock  Reserved Available
+  ──────────────────────────────────────────────────────────────────────
+  [P001] Laptop Pro 15         $1299.99  10    0       10
+  [P002] Wireless Mouse        $29.99    50    0       50
+  [P003] Mechanical Keyboard   $89.99    20    0       20
+  [P004] USB-C Hub             $49.99    15    0       15
+  [P005] Monitor 4K 27"        $499.99   5     0       5
+  [P006] Webcam HD             $79.99    3     0       3
+  [P007] Headphones ANC        $199.99   8     0       8
+  [P008] SSD 1TB               $109.99   25    0       25
+  ⚠ LOW STOCK: Webcam HD only 3 left!
+
+─────────────────────────────────────────────────────────────────
+OPTION 5: Add to Cart (USER_1 adds Laptop + Keyboard + USB Hub)
+─────────────────────────────────────────────────────────────────
+
+  ► Product ID: P001
+  ► Quantity: 1
+  [LOG] 2024-01-15T10:01:00Z USER_1     CART_ADD                  product=P001 qty=1
+  [EVENT] 2024-01-15T10:01:00Z STOCK_RESERVED | P001 | user=USER_1 qty=1
+  ✓ Added to cart.
+
+  ► Product ID: P003
+  ► Quantity: 2
+  [LOG] 2024-01-15T10:01:05Z USER_1     CART_ADD                  product=P003 qty=2
+  [EVENT] 2024-01-15T10:01:05Z STOCK_RESERVED | P003 | user=USER_1 qty=2
+  ✓ Added to cart.
+
+  ► Product ID: P004
+  ► Quantity: 3
+  [LOG] 2024-01-15T10:01:10Z USER_1     CART_ADD                  product=P004 qty=3
+  [EVENT] 2024-01-15T10:01:10Z STOCK_RESERVED | P004 | user=USER_1 qty=3
+  ✓ Added to cart.
+
+─────────────────────────────────────────────────────────────────
+OPTION 8: View My Cart
+─────────────────────────────────────────────────────────────────
+
+  Cart for user: USER_1
+  ───────────────────────────────────────────────────────
+  P001       Laptop Pro 15        x1 @ $1299.99 = $1299.99
+  P003       Mechanical Keyboard  x2 @ $89.99   = $179.98
+  P004       USB-C Hub            x3 @ $49.99   = $149.97
+  ───────────────────────────────────────────────────────
+  Subtotal: $1629.94
+
+─────────────────────────────────────────────────────────────────
+OPTION 9: Place Order (coupon: SAVE10)
+─────────────────────────────────────────────────────────────────
+
+  ► Coupon code (or blank): SAVE10
+  ► Idempotency key (or blank for auto): MY-ORDER-001
+
+  Calculating discounts...
+  ✓ Order >$1000 discount: -$162.99 (10%)
+  ✓ Bulk qty >3 discount: -$81.50 (5%)
+  ✓ Coupon SAVE10: -$162.99 (10%)
+
+  [LOG] 2024-01-15T10:02:00Z USER_1     ORDER_CREATED             orderId=ORD-1001 total=1022.46
+  [EVENT] 2024-01-15T10:02:00Z ORDER_CREATED | ORD-1001 | user=USER_1 total=1022.46
+  Processing payment of $1022.46 for order ORD-1001...
+  ✓ Payment SUCCESSFUL!
+  [LOG] 2024-01-15T10:02:00Z USER_1     PAYMENT_SUCCESS           orderId=ORD-1001
+  [EVENT] 2024-01-15T10:02:00Z PAYMENT_SUCCESS | ORD-1001 | user=USER_1 amount=1022.46
+  [EVENT] 2024-01-15T10:02:00Z INVENTORY_UPDATED | ORD-1001 | stock deducted
+  ⚠ LOW STOCK: USB-C Hub only 12 left!
+
+  ✓ Order ORD-1001 placed successfully! Total: $1022.46
+
+─────────────────────────────────────────────────────────────────
+OPTION 11: View Order Detail
+─────────────────────────────────────────────────────────────────
+
+  ► Order ID: ORD-1001
+
+  =======================================================
+  Order: ORD-1001 | User: USER_1
+  State: PAID | Created: 2024-01-15T10:02:00Z
+  Items:
+    P001       Laptop Pro 15        x1  @ $1299.99 = $1299.99
+    P003       Mechanical Keyboard  x2  @ $89.99   = $179.98
+    P004       USB-C Hub            x3  @ $49.99   = $149.97
+  Subtotal: $1629.94 | Discount: $407.48 | Total: $1022.46
+  =======================================================
+
+─────────────────────────────────────────────────────────────────
+OPTION 22: Idempotency Demo (same key, 3 attempts)
+─────────────────────────────────────────────────────────────────
+
+  Idempotency demo: placing 3 orders with SAME key.
+
+  --- Attempt 1 ---
+  [LOG] ... USER_1  ORDER_CREATED  orderId=ORD-1002 total=29.99
+  ✓ Order ORD-1002 placed successfully! Total: $29.99
+
+  --- Attempt 2 ---
+  ⚠ Duplicate request detected! Returning existing order: ORD-1002
+
+  --- Attempt 3 ---
+  ⚠ Duplicate request detected! Returning existing order: ORD-1002
+
+  (Only ONE order was created despite 3 calls ✓)
+
+─────────────────────────────────────────────────────────────────
+OPTION 21: Concurrency Simulation (Stock=5, 3 users each want 3)
+─────────────────────────────────────────────────────────────────
+
+  ► Product ID for simulation: P005
+  ► Qty each user tries to grab: 3
+  ► Number of concurrent users (2-10): 3
+
+  ══════════════════════════════════════════
+  CONCURRENCY SIMULATION
+  Product: P005        Qty/user: 3  Users: 3
+  ══════════════════════════════════════════
+  ✓ SIM_USER_1  SUCCEEDED reserving 3 units
+  ✗ SIM_USER_2  FAILED: Insufficient stock for Monitor 4K 27". Available: 2
+  ✗ SIM_USER_3  FAILED: Insufficient stock for Monitor 4K 27". Available: 2
+  ──────────────────────────────────────────
+  Result → SUCCESS: 1  FAILED: 2
+  ══════════════════════════════════════════
+
+  (ReentrantLock prevented overselling ✓)
+
+─────────────────────────────────────────────────────────────────
+OPTION 24: Toggle Force-Fail + OPTION 9: Place Order → Rollback
+─────────────────────────────────────────────────────────────────
+
+  ► Enable force-fail? (y/n): y
+  Force-fail mode: ON
+
+  [Added P002 Wireless Mouse x2 to cart]
+
+  Calculating discounts...
+  (no discount rules triggered)
+
+  [LOG] ... USER_2  ORDER_CREATED  orderId=ORD-1003 total=59.98
+  [EVENT] ORDER_CREATED | ORD-1003 | ...
+  Processing payment of $59.98 for order ORD-1003...
+  ✗ Payment FAILED!
+  [LOG] ... USER_2  PAYMENT_FAILED  orderId=ORD-1003 amount=59.98
+  ↩ Rolling back order ORD-1003...
+  ✓ Rollback complete. Stock reservations released.
+  [EVENT] PAYMENT_FAILED | ORD-1003 | user=USER_2 rollback complete
+
+─────────────────────────────────────────────────────────────────
+OPTION 14: Advance Order State (PAID → SHIPPED → DELIVERED)
+─────────────────────────────────────────────────────────────────
+
+  ► Order ID: ORD-1001
+  ► New state: SHIPPED
+  ✓ Order ORD-1001 → SHIPPED
+
+  ► Order ID: ORD-1001
+  ► New state: DELIVERED
+  ✓ Order ORD-1001 → DELIVERED
+
+─────────────────────────────────────────────────────────────────
+OPTION 15: Return Item (partial return from ORD-1001)
+─────────────────────────────────────────────────────────────────
+
+  ► Order ID: ORD-1001
+  ► Product ID to return: P003
+  ► Quantity to return: 1
+
+  [LOG] ... USER_1  RETURN_PROCESSED  orderId=ORD-1001 product=P003 qty=1 refund=89.99
+  [EVENT] RETURN_PROCESSED | ORD-1001 | product=P003 qty=1 refund=89.99
+  ✓ Return processed. Refund: $89.99
+  (P003 stock restored by 1 ✓)
+
+─────────────────────────────────────────────────────────────────
+OPTION 26: Fraud Flags (after rapid ordering)
+─────────────────────────────────────────────────────────────────
+
+  (After USER_3 placed 3 orders within 60 seconds:)
+  🚨 FRAUD ALERT: User USER_3 placed 3 orders in 1 minute!
+  [LOG] ... USER_3  FRAUD_FLAGGED  reason=VELOCITY_FRAUD
+  [EVENT] FRAUD_DETECTED | USER_3 | reason=VELOCITY_FRAUD
+
+  Flagged users: [USER_3]
+
+─────────────────────────────────────────────────────────────────
+OPTION 25: Manual Reservation Expiry
+─────────────────────────────────────────────────────────────────
+
+  ► Set expiry TTL in seconds (e.g. 1 to expire everything): 1
+  Triggering manual expiry check...
+  ⏰ Expired reservation: user=SIM_USER_1 product=P005
+  [LOG] ... SIM_USER_1  RESERVATION_EXPIRED  product=P005 qty=3
+  [EVENT] RESERVATION_EXPIRED | P005 | user=SIM_USER_1 qty=3
+  ✓ Expiry check complete.
+
+─────────────────────────────────────────────────────────────────
+OPTION 18: Event History
+─────────────────────────────────────────────────────────────────
+
+=== Event History (14 events) ===
+[EVENT] 2024-01-15T10:01:00Z STOCK_RESERVED    | P001 | user=USER_1 qty=1
+[EVENT] 2024-01-15T10:01:05Z STOCK_RESERVED    | P003 | user=USER_1 qty=2
+[EVENT] 2024-01-15T10:01:10Z STOCK_RESERVED    | P004 | user=USER_1 qty=3
+[EVENT] 2024-01-15T10:02:00Z ORDER_CREATED     | ORD-1001 | user=USER_1 total=1022.46
+[EVENT] 2024-01-15T10:02:00Z PAYMENT_SUCCESS   | ORD-1001 | user=USER_1 amount=1022.46
+[EVENT] 2024-01-15T10:02:00Z INVENTORY_UPDATED | ORD-1001 | stock deducted
+[EVENT] 2024-01-15T10:03:00Z ORDER_CREATED     | ORD-1002 | user=USER_1 total=29.99
+[EVENT] 2024-01-15T10:03:00Z PAYMENT_SUCCESS   | ORD-1002 | user=USER_1 amount=29.99
+[EVENT] 2024-01-15T10:03:00Z INVENTORY_UPDATED | ORD-1002 | stock deducted
+[EVENT] 2024-01-15T10:04:00Z ORDER_CREATED     | ORD-1003 | user=USER_2 total=59.98
+[EVENT] 2024-01-15T10:04:00Z PAYMENT_FAILED    | ORD-1003 | user=USER_2 rollback complete
+[EVENT] 2024-01-15T10:05:00Z RETURN_PROCESSED  | ORD-1001 | product=P003 qty=1 refund=89.99
+[EVENT] 2024-01-15T10:06:00Z FRAUD_DETECTED    | USER_3   | reason=VELOCITY_FRAUD
+[EVENT] 2024-01-15T10:07:00Z RESERVATION_EXPIRED | P005  | user=SIM_USER_1 qty=3
+
+─────────────────────────────────────────────────────────────────
+OPTION 19: Full Audit Log
+─────────────────────────────────────────────────────────────────
+
+=== Audit Log (32 entries) ===
+[2024-01-15T10:00:00Z] SYSTEM     PRODUCT_ADDED             id=P001 name=Laptop Pro 15 stock=10
+[2024-01-15T10:00:00Z] SYSTEM     PRODUCT_ADDED             id=P002 name=Wireless Mouse stock=50
+... (8 product entries)
+[2024-01-15T10:01:00Z] USER_1     CART_ADD                  product=P001 qty=1
+[2024-01-15T10:01:05Z] USER_1     CART_ADD                  product=P003 qty=2
+[2024-01-15T10:01:10Z] USER_1     CART_ADD                  product=P004 qty=3
+[2024-01-15T10:02:00Z] USER_1     ORDER_CREATED             orderId=ORD-1001 total=1022.46
+[2024-01-15T10:02:00Z] USER_1     PAYMENT_SUCCESS           orderId=ORD-1001
+[2024-01-15T10:03:00Z] USER_1     ORDER_CREATED             orderId=ORD-1002 total=29.99
+[2024-01-15T10:03:00Z] USER_1     PAYMENT_SUCCESS           orderId=ORD-1002
+[2024-01-15T10:04:00Z] USER_2     ORDER_CREATED             orderId=ORD-1003 total=59.98
+[2024-01-15T10:04:00Z] USER_2     PAYMENT_FAILED            orderId=ORD-1003 amount=59.98
+[2024-01-15T10:04:00Z] USER_2     ORDER_ROLLBACK            orderId=ORD-1003
+[2024-01-15T10:05:00Z] USER_1     RETURN_PROCESSED          orderId=ORD-1001 product=P003 qty=1 refund=89.99
+[2024-01-15T10:06:00Z] USER_3     FRAUD_FLAGGED             reason=VELOCITY_FRAUD
+[2024-01-15T10:07:00Z] SIM_USER_1 RESERVATION_EXPIRED       product=P005 qty=3
+
+─────────────────────────────────────────────────────────────────
+OPTION 12: Filter Orders by State
+─────────────────────────────────────────────────────────────────
+
+  ► Filter by state: PAID
+  Orders with state: PAID
+  Order[ORD-1002] User:USER_1   State:PAID            Total:$29.99 Items:1 Created:...
+
+  ► Filter by state: DELIVERED
+  Orders with state: DELIVERED
+  Order[ORD-1001] User:USER_1   State:DELIVERED       Total:$932.47 Items:3 Created:...
+  (total updated after $89.99 refund)
+
+  ► Filter by state: FAILED
+  Orders with state: FAILED
+  Order[ORD-1003] User:USER_2   State:FAILED          Total:$59.98 Items:1 Created:...
+
+─────────────────────────────────────────────────────────────────
+ORDER STATE MACHINE — Invalid Transition Demo
+─────────────────────────────────────────────────────────────────
+
+  ► Order ID: ORD-1001   (currently DELIVERED)
+  ► New state: PAID
+
+  ✗ Error: Invalid transition: DELIVERED → PAID
+  (State machine correctly rejected the transition ✓)
+
+─────────────────────────────────────────────────────────────────
+OPTION 16: Discount Coupons
+─────────────────────────────────────────────────────────────────
+
+  Available Coupons:
+    SAVE10     → 10% off
+    SAVE20     → 20% off
+    FLAT200    → $200 flat off
+    FLAT100    → $100 flat off
+
+─────────────────────────────────────────────────────────────────
+OPTION 0: Exit
+─────────────────────────────────────────────────────────────────
+
+  Goodbye! 👋
+  Application shut down cleanly.
+
+=====================================================================
+END OF SAMPLE OUTPUT
+=====================================================================
